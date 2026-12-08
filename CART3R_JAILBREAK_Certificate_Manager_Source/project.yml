@@ -1,0 +1,27 @@
+name: CART3R_JAILBREAK
+
+options:
+  bundleIdPrefix: com.cart3r
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  CART3R_JAILBREAK:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - .git
+          - .github
+          - README.md
+          - project.yml
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cart3r.jailbreak
+        PRODUCT_NAME: CART3R_JAILBREAK
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
