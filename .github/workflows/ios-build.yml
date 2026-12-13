@@ -1,0 +1,43 @@
+name: FSING Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build FSING
+        run: |
+          xcodebuild \
+            -project FSING.xcodeproj \
+            -scheme FSING \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/FSING.app Payload/
+          zip -r FSING.ipa Payload
+
+      - name: Upload FSING
+        uses: actions/upload-artifact@v4
+        with:
+          name: FSING-IPA
+          path: FSING.ipa
