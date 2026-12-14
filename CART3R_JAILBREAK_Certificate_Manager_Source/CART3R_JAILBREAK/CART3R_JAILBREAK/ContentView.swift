@@ -282,7 +282,7 @@ struct ContentView: View {
             return
         }
 
-        var certificate: SecCertificate?
+       var certificate: SecCertificate? = nil 
         let identityStatus = SecIdentityCopyCertificate(identity, &certificate)
         guard identityStatus == errSecSuccess, let cert = certificate else {
             showPasswordSheet = false
