@@ -5,11 +5,14 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       xcode: latest
+
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen
+
       - name: Generate Xcode project
         script: xcodegen generate
+
       - name: Build FSING
         script: |
           xcodebuild \
@@ -20,5 +23,12 @@ workflows:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/FSING.app Payload/
+          zip -r FSING.ipa Payload
+
     artifacts:
-      - build/Build/Products/Release-iphoneos/FSING.app
+      - FSING.ipa
