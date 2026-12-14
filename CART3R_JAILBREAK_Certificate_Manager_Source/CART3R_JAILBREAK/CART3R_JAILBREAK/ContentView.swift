@@ -294,9 +294,9 @@ struct ContentView: View {
         let name = SecCertificateCopySubjectSummary(cert) as String? ?? "Unnamed certificate"
         var readError: Unmanaged<CFError>?
         let keys = [kSecOIDX509V1ValidityNotAfter] as CFArray
-        let values = SecCertificateCopyValues(cert, keys, &readError) as? [CFString: Any]
+        let certificateData = SecCertificateCopyData(cert) as Data
         let validity = values?[kSecOIDX509V1ValidityNotAfter] as? [CFString: Any]
-        let expiry = validity?[kSecPropertyKeyValue] as? Date
+       let expiry = readCertificateExpiry(from: certificateData) 
 
         certificateName = name
         if let expiry {
