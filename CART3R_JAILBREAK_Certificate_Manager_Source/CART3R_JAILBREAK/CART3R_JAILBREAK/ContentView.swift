@@ -296,8 +296,7 @@ struct ContentView: View {
         let keys = [kSecOIDX509V1ValidityNotAfter] as CFArray
         let certificateData = SecCertificateCopyData(cert) as Data
         let validity = values?[kSecOIDX509V1ValidityNotAfter] as? [CFString: Any]
-       let expiry = readCertificateExpiry(from: certificateData) 
-
+       let expiry: Date? = nil
         certificateName = name
         if let expiry {
             certificateExpiry = DateFormatter.localizedString(from: expiry, dateStyle: .medium, timeStyle: .short)
