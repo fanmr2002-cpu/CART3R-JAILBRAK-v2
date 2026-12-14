@@ -292,7 +292,7 @@ struct ContentView: View {
         }
 
         let name = SecCertificateCopySubjectSummary(cert) as String? ?? "Unnamed certificate"
-        var readError: Unmanaged<CFError>?
+        let expiry: Date? = nil
         let keys = [kSecOIDX509V1ValidityNotAfter] as CFArray
         let certificateData = SecCertificateCopyData(cert) as Data
         let validity = values?[kSecOIDX509V1ValidityNotAfter] as? [CFString: Any]
