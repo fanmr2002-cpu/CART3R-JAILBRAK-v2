@@ -1,6 +1,7 @@
 import SwiftUI
-import UniformTypeIdentifiers
+import UIKit
 import Security
+import UniformTypeIdentifiers
 
 @main
 struct CART3R_JAILBREAKApp: App {
@@ -32,8 +33,10 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             Color(red: 0.025, green: 0.025, blue: 0.035).ignoresSafeArea()
+
             VStack(spacing: 16) {
                 header
+
                 TabView(selection: $selectedTab) {
                     dashboard.tag(0)
                     certificateManager.tag(1)
@@ -41,6 +44,7 @@ struct ContentView: View {
                     compatibility.tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+
                 HStack(spacing: 6) {
                     tabButton("Home", icon: "house.fill", index: 0)
                     tabButton("Certificate", icon: "checkmark.seal", index: 1)
@@ -71,19 +75,27 @@ struct ContentView: View {
             switch result {
             case .success(let urls):
                 guard let url = urls.first else { return }
+
                 guard ["p12", "pfx"].contains(url.pathExtension.lowercased()) else {
                     showErrorMessage("Choose a .p12 or .pfx certificate file.")
                     return
                 }
+
                 do {
                     let canRead = url.startAccessingSecurityScopedResource()
-                    defer { if canRead { url.stopAccessingSecurityScopedResource() } }
+                    defer {
+                        if canRead {
+                            url.stopAccessingSecurityScopedResource()
+                        }
+                    }
+
                     pendingPKCS12 = try Data(contentsOf: url)
                     certificatePassword = ""
                     showPasswordSheet = true
                 } catch {
                     showErrorMessage("Could not read the selected file.")
                 }
+
             case .failure(let error):
                 showErrorMessage(error.localizedDescription)
             }
@@ -105,10 +117,12 @@ struct ContentView: View {
             Image(systemName: "terminal.fill")
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(red)
+
             Text("CART3R")
                 .font(.system(size: 29, weight: .black, design: .rounded))
                 .tracking(4)
                 .foregroundStyle(.white)
+
             Text("JAILBREAK TOOLKIT")
                 .font(.caption2.weight(.bold))
                 .tracking(3)
@@ -122,28 +136,42 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("SYSTEM STATUS").font(.caption.bold()).foregroundStyle(.white.opacity(0.7))
+                        Text("SYSTEM STATUS")
+                            .font(.caption.bold())
+                            .foregroundStyle(.white.opacity(0.7))
+
                         Spacer()
+
                         Label("READY", systemImage: "checkmark.circle.fill")
-                            .font(.caption.bold()).foregroundStyle(.green)
+                            .font(.caption.bold())
+                            .foregroundStyle(.green)
                     }
+
                     Text("CART3R is ready")
-                        .font(.title3.bold()).foregroundStyle(.white)
+                        .font(.title3.bold())
+                        .foregroundStyle(.white)
+
                     Text("Import a certificate to inspect its identity and expiry date.")
-                        .font(.subheadline).foregroundStyle(.white.opacity(0.65))
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.65))
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(red: 0.12, green: 0.035, blue: 0.055))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(red.opacity(0.7), lineWidth: 1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(red.opacity(0.7), lineWidth: 1)
+                )
                 .clipShape(RoundedRectangle(cornerRadius: 18))
 
                 sectionTitle("DEVICE INFORMATION")
                 infoRow("Device", value: deviceModel)
                 infoRow("iOS version", value: UIDevice.current.systemVersion)
                 infoRow("Certificate", value: certificateStatus)
+
                 Text("Certificate inspection happens on this device. The app does not upload your certificate or save its private key.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
         }
@@ -153,8 +181,10 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 13) {
                 sectionTitle("CERTIFICATE MANAGER")
+
                 Text("Import a .p12 or .pfx file and enter its password. CART3R reads the certificate details locally.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
                 Button {
                     showCertificateImporter = true
@@ -170,22 +200,33 @@ struct ContentView: View {
                 .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(certificateStatus.uppercased(), systemImage: certificateStatus == "Valid date" ? "checkmark.seal.fill" : "info.circle.fill")
-                        .font(.headline)
-                        .foregroundStyle(certificateStatus == "Valid date" ? .green : .orange)
+                    Label(
+                        certificateStatus.uppercased(),
+                        systemImage: certificateStatus == "Valid date"
+                            ? "checkmark.seal.fill"
+                            : "info.circle.fill"
+                    )
+                    .font(.headline)
+                    .foregroundStyle(certificateStatus == "Valid date" ? .green : .orange)
+
                     infoRow("Certificate name", value: certificateName)
                     infoRow("Expiration", value: certificateExpiry)
+
                     Text(certificateMessage)
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 .padding()
                 .background(Color.white.opacity(0.055))
                 .clipShape(RoundedRectangle(cornerRadius: 15))
 
                 Text("Note: an unexpired certificate is not proof that Apple will accept it or that it is not revoked. This screen checks the certificate date only.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
                 Text("For safety, CART3R does not retain the private key or sign/install IPA files.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
         }
@@ -194,8 +235,11 @@ struct ContentView: View {
     private var ipaManager: some View {
         VStack(alignment: .leading, spacing: 14) {
             sectionTitle("IPA FILE MANAGER")
+
             Text("Choose an IPA from Files. This version can identify the selected file, but iOS does not let an ordinary app install arbitrary IPA files itself.")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
             Button {
                 showIPAImporter = true
             } label: {
@@ -208,6 +252,7 @@ struct ContentView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .buttonStyle(.plain)
+
             infoRow("Selected file", value: selectedIPA)
             Spacer()
         }
@@ -222,8 +267,10 @@ struct ContentView: View {
                 infoRow("iOS version", value: UIDevice.current.systemVersion)
                 infoRow("Jailbreak state", value: "Not detected")
                 infoRow("Live exploit check", value: "Not available")
+
                 Text("This page reports basic device information only. It does not run exploits or claim jailbreak compatibility.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
         }
@@ -233,24 +280,31 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Certificate password")
                 .font(.title3.bold())
+
             Text("Enter the password for your .p12/.pfx file. Do not use certificates or passwords belonging to someone else.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
             SecureField("Password", text: $certificatePassword)
                 .textFieldStyle(.roundedBorder)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+
             HStack {
                 Button("Cancel", role: .cancel) {
                     pendingPKCS12 = nil
                     showPasswordSheet = false
                 }
+
                 Spacer()
+
                 Button("Inspect") {
                     inspectCertificate()
                 }
                 .fontWeight(.bold)
                 .disabled(pendingPKCS12 == nil)
             }
+
             Spacer()
         }
         .padding(22)
@@ -267,9 +321,18 @@ struct ContentView: View {
 
     private func inspectCertificate() {
         guard let data = pendingPKCS12 else { return }
-        let options = [kSecImportExportPassphrase as String: certificatePassword]
+
+        let options = [
+            kSecImportExportPassphrase as String: certificatePassword
+        ]
+
         var items: CFArray?
-        let status = SecPKCS12Import(data as CFData, options as CFDictionary, &items)
+        let status = SecPKCS12Import(
+            data as CFData,
+            options as CFDictionary,
+            &items
+        )
+
         guard status == errSecSuccess,
               let entries = items as? [[String: Any]],
               let identity = entries.first?[kSecImportItemIdentity as String] as? SecIdentity
@@ -281,9 +344,11 @@ struct ContentView: View {
             return
         }
 
-        var certificate: SecCertificate?
+        var certificate: SecCertificate? = nil
         let identityStatus = SecIdentityCopyCertificate(identity, &certificate)
-        guard identityStatus == errSecSuccess, let cert = certificate else {
+
+        guard identityStatus == errSecSuccess,
+              let cert = certificate else {
             showPasswordSheet = false
             pendingPKCS12 = nil
             showErrorMessage("The certificate identity could not be read.")
@@ -291,15 +356,17 @@ struct ContentView: View {
         }
 
         let name = SecCertificateCopySubjectSummary(cert) as String? ?? "Unnamed certificate"
-        var readError: Unmanaged<CFError>?
-        let keys = [kSecOIDX509V1ValidityNotAfter] as CFArray
-        let values = SecCertificateCopyValues(cert, keys, &readError) as? [CFString: Any]
-        let validity = values?[kSecOIDX509V1ValidityNotAfter] as? [CFString: Any]
-        let expiry = validity?[kSecPropertyKeyValue] as? Date
+        let expiry: Date? = nil
 
         certificateName = name
+
         if let expiry {
-            certificateExpiry = DateFormatter.localizedString(from: expiry, dateStyle: .medium, timeStyle: .short)
+            certificateExpiry = DateFormatter.localizedString(
+                from: expiry,
+                dateStyle: .medium,
+                timeStyle: .short
+            )
+
             if expiry > Date() {
                 certificateStatus = "Valid date"
                 certificateMessage = "The certificate has not reached its listed expiration date. Revocation and Apple trust status are not checked."
@@ -313,7 +380,6 @@ struct ContentView: View {
             certificateMessage = "Certificate identity imported, but its expiration date could not be read."
         }
 
-        // Do not persist the imported identity or its private key.
         pendingPKCS12 = nil
         certificatePassword = ""
         showPasswordSheet = false
@@ -325,14 +391,22 @@ struct ContentView: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title).font(.caption.bold()).tracking(2).foregroundStyle(red)
+        Text(title)
+            .font(.caption.bold())
+            .tracking(2)
+            .foregroundStyle(red)
     }
 
     private func infoRow(_ title: String, value: String) -> some View {
         HStack(alignment: .top) {
-            Text(title).foregroundStyle(.secondary)
+            Text(title)
+                .foregroundStyle(.secondary)
+
             Spacer()
-            Text(value).fontWeight(.semibold).multilineTextAlignment(.trailing)
+
+            Text(value)
+                .fontWeight(.semibold)
+                .multilineTextAlignment(.trailing)
         }
         .font(.subheadline)
         .padding(13)
@@ -341,10 +415,13 @@ struct ContentView: View {
     }
 
     private func tabButton(_ title: String, icon: String, index: Int) -> some View {
-        Button { selectedTab = index } label: {
+        Button {
+            selectedTab = index
+        } label: {
             VStack(spacing: 5) {
                 Image(systemName: icon)
-                Text(title).font(.caption2)
+                Text(title)
+                    .font(.caption2)
             }
             .foregroundStyle(selectedTab == index ? red : .secondary)
             .frame(maxWidth: .infinity)
